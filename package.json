@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "private": true,
-  "main": "./dist/profitos-crypto.cjs",
+  "main": "./dist/profitos-crypto.esm.js",
   "module": "./dist/profitos-crypto.esm.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -22,7 +22,7 @@
     "SECURITY.md"
   ],
   "scripts": {
-    "build:dist": "rimraf dist && rollup -c",
+    "build:dist": "node build/clean-dist.mjs && tsc -p tsconfig.build.json && rollup -c",
     "build:reproducible": "docker build -f build/Dockerfile -t profitos-crypto-build . && docker run --rm -v $PWD/dist:/w/dist profitos-crypto-build",
     "test": "vitest run --coverage",
     "test:vectors:regen": "tsx test/regen-vectors.ts",
