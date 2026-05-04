@@ -1,5 +1,7 @@
 # profitos-crypto
 
+[![CI](https://github.com/wojciechskarbek-pixel/profitos-crypto/actions/workflows/ci.yml/badge.svg)](https://github.com/wojciechskarbek-pixel/profitos-crypto/actions/workflows/ci.yml)
+
 Minimal, auditable client-side encryption module for ProfitOS.
 
 Minimalny, audytowalny moduł szyfrowania po stronie klienta dla ProfitOS.
@@ -116,6 +118,10 @@ Current local build hash:
 ```
 
 Release builds attach `profitos-crypto.iife.js`, `.sha256`, `.sri`, `decrypt.html`, and `decrypt.html.sha256`.
+
+## Releases
+
+Releases are produced by GitHub Actions from a tagged commit on `main`. Branch protection on `main` requires PR + review + green CI. Tags are signed by repository owners. The release workflow itself runs `npm ci`, deterministic Docker build, and produces a build provenance attestation (SLSA v1) attached to each asset.
 
 ## 9. Verifying a deployed bundle
 
