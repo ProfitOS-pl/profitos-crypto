@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.11.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build:reproducible
+      - name: Create release notes
+        run: |
+          {
+            echo "## profitos-crypto $GITHUB_REF_NAME"
+            echo
+            echo "### SHA-256"
+            cat dist/profitos-crypto.iife.js.sha256
+            cat dist/decrypt.html.sha256
+            echo
+            echo "### SRI"
+            cat dist/profitos-crypto.iife.js.sri
+          } > release-notes.md
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            dist/profitos-crypto.iife.js \
+            dist/profitos-crypto.iife.js.sha256 \
+            dist/profitos-crypto.iife.js.sri \
+            dist/decrypt.html \
+            dist/decrypt.html.sha256 \
+            --notes-file release-notes.md
