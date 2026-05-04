@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__CSP_SCRIPT_HASH__'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>ProfitOS Crypto - offline decrypt</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; }
+    main { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
+    .banner { border: 1px solid #38bdf8; background: #082f49; color: #e0f2fe; padding: 14px 16px; border-radius: 8px; }
+    label { display: block; margin: 18px 0 8px; font-weight: 700; }
+    textarea, input { width: 100%; box-sizing: border-box; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e2e8f0; padding: 12px; font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    textarea { min-height: 220px; resize: vertical; }
+    button { margin-top: 16px; border: 0; border-radius: 8px; background: #22c55e; color: #052e16; font-weight: 800; padding: 12px 18px; cursor: pointer; }
+    pre { white-space: pre-wrap; word-break: break-word; border: 1px solid #334155; border-radius: 8px; padding: 14px; background: #020617; min-height: 48px; }
+    pre[data-state="error"] { border-color: #f87171; color: #fecaca; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; vertical-align: top; }
+    th { width: 220px; color: #93c5fd; }
+    footer { margin-top: 32px; color: #94a3b8; font-size: 13px; line-height: 1.6; }
+    code { color: #bae6fd; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ProfitOS Crypto - offline decrypt</h1>
+    <p class="banner">To narzędzie działa wyłącznie w Twojej przeglądarce. Nie wysyła nic do żadnego serwera. Możesz odłączyć Wi‑Fi przed użyciem.</p>
+
+    <label for="envelope">Envelope JSON</label>
+    <textarea id="envelope" spellcheck="false"></textarea>
+
+    <label for="password">Hasło finansowe</label>
+    <input id="password" type="password" autocomplete="off">
+
+    <button id="decrypt" type="button">Odszyfruj lokalnie</button>
+
+    <h2>Wynik</h2>
+    <pre id="output"></pre>
+    <table><tbody id="metadata"></tbody></table>
+
+    <footer>
+      <div>Crypto version: <code>__CRYPTO_VERSION__</code></div>
+      <div>SHA-256 modułu: <code>__MODULE_SHA256__</code></div>
+      <div>SRI modułu: <code>__MODULE_SRI__</code></div>
+      <div>SHA-256 tego HTML: sprawdź plik <code>decrypt.html.sha256</code> z release.</div>
+    </footer>
+  </main>
+  <script>__SCRIPT__</script>
+</body>
+</html>
