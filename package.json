@@ -22,7 +22,7 @@
     "SECURITY.md"
   ],
   "scripts": {
-    "build:dist": "node build/clean-dist.mjs && tsc -p tsconfig.build.json && rollup -c",
+    "build:dist": "rimraf dist && rollup -c && bash build/check-bundle.sh",
     "build:reproducible": "docker build -f build/Dockerfile -t profitos-crypto-build . && docker run --rm -v $PWD/dist:/w/dist profitos-crypto-build",
     "test": "vitest run --coverage",
     "test:vectors:regen": "tsx test/regen-vectors.ts",
@@ -30,7 +30,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "argon2-browser": "1.18.0"
+    "hash-wasm": "4.12.0"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",
@@ -40,6 +40,7 @@
     "@rollup/plugin-typescript": "12.1.2",
     "@types/node": "22.10.2",
     "@vitest/coverage-v8": "2.1.8",
+    "argon2-browser": "1.18.0",
     "eslint": "9.17.0",
     "rimraf": "6.0.1",
     "rollup": "4.29.1",
