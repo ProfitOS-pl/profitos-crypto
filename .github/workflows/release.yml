@@ -2,44 +2,68 @@ name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*.*.*']
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  build-and-release:
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Build (deterministic Docker)
+        run: |
+          docker build -f build/Dockerfile -t pcb-release .
+          docker run --rm -v $PWD/dist:/w/dist pcb-release sh build/build.sh
+      - name: Verify bundle clean
+        run: bash build/check-bundle.sh
+      - name: Generate build attestation
+        uses: actions/attest-build-provenance@v1
         with:
-          node-version: 22.11.0
-          cache: npm
-      - run: npm ci
-      - run: npm run build:reproducible
-      - name: Create release notes
+          subject-path: |
+            dist/profitos-crypto.iife.js
+            dist/decrypt.html
+      - name: Compose release notes
         run: |
-          {
-            echo "## profitos-crypto $GITHUB_REF_NAME"
-            echo
-            echo "### SHA-256"
-            cat dist/profitos-crypto.iife.js.sha256
-            cat dist/decrypt.html.sha256
-            echo
-            echo "### SRI"
-            cat dist/profitos-crypto.iife.js.sri
-          } > release-notes.md
-      - name: Publish GitHub release
+          cat > RELEASE_NOTES.md <<EOF
+          ## profitos-crypto ${GITHUB_REF_NAME}
+
+          ### Verifiable artifacts
+
+          | File | SHA-256 | SRI |
+          |------|---------|-----|
+          | profitos-crypto.iife.js | $(awk '{print $1}' dist/profitos-crypto.iife.js.sha256) | $(cat dist/profitos-crypto.iife.js.sri) |
+          | decrypt.html | $(awk '{print $1}' dist/decrypt.html.sha256) | - |
+
+          ### How to verify
+
+          1. Download \`profitos-crypto.iife.js\` from this release.
+          2. Compare SHA-256 with the value above.
+          3. Build locally:
+             \`\`\`
+             git checkout ${GITHUB_REF_NAME}
+             npm run build:reproducible
+             sha256sum dist/profitos-crypto.iife.js
+             \`\`\`
+             The hash must match.
+          4. Or verify GitHub-issued attestation:
+             \`\`\`
+             gh attestation verify profitos-crypto.iife.js \\
+               --owner wojciechskarbek-pixel
+             \`\`\`
+          EOF
+      - name: Create GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$TAG" \
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "profitos-crypto ${GITHUB_REF_NAME}" \
+            --notes-file RELEASE_NOTES.md \
             dist/profitos-crypto.iife.js \
             dist/profitos-crypto.iife.js.sha256 \
             dist/profitos-crypto.iife.js.sri \
             dist/decrypt.html \
-            dist/decrypt.html.sha256 \
-            --notes-file release-notes.md
+            dist/decrypt.html.sha256

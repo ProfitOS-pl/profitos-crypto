@@ -3,11 +3,12 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, feat/initial-public-module]
+    branches: [main]
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
+  test:
+    name: Lint, typecheck, test
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,13 +20,43 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: test -z "$(grep -E 'fetch\(|XMLHttpRequest|WebSocket|sendBeacon' tools/decrypt.html || true)"
-      - run: npm run build:reproducible
+
+  determinism:
+    name: Reproducible build (3x identical SHA-256)
+    runs-on: ubuntu-22.04
+    needs: [test]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build #1
+        run: |
+          docker build -f build/Dockerfile -t pcb:1 .
+          docker run --rm -v $PWD/out1:/w/dist pcb:1 sh build/build.sh
+      - name: Build #2 (clean cache)
+        run: |
+          docker build --no-cache -f build/Dockerfile -t pcb:2 .
+          docker run --rm -v $PWD/out2:/w/dist pcb:2 sh build/build.sh
+      - name: Build #3 (different working dir)
+        run: |
+          mkdir /tmp/alt && cp -r . /tmp/alt && cd /tmp/alt
+          docker build --no-cache -f build/Dockerfile -t pcb:3 .
+          mkdir -p $GITHUB_WORKSPACE/out3
+          docker run --rm -v $GITHUB_WORKSPACE/out3:/w/dist pcb:3 sh build/build.sh
+      - name: Compare SHA-256 across all 3 builds
+        id: compare
+        run: |
+          H1=$(cat out1/profitos-crypto.iife.js.sha256 | awk '{print $1}')
+          H2=$(cat out2/profitos-crypto.iife.js.sha256 | awk '{print $1}')
+          H3=$(cat out3/profitos-crypto.iife.js.sha256 | awk '{print $1}')
+          echo "Build 1: $H1"
+          echo "Build 2: $H2"
+          echo "Build 3: $H3"
+          if [ "$H1" != "$H2" ] || [ "$H2" != "$H3" ]; then
+            echo "FAIL: builds not deterministic"
+            exit 1
+          fi
+          echo "OK: deterministic build, SHA-256 = $H1"
+          echo "BUNDLE_SHA256=$H1" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: profitos-crypto-dist
-          path: |
-            dist/profitos-crypto.iife.js
-            dist/profitos-crypto.iife.js.sha256
-            dist/profitos-crypto.iife.js.sri
-            dist/decrypt.html
-            dist/decrypt.html.sha256
+          name: profitos-crypto-bundle
+          path: out1/
