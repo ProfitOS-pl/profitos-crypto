@@ -1,0 +1,8 @@
+{
+  "name": "profitos-crypto",
+  "version": "0.1.0",
+  "description": "Minimal auditable client-side encryption module for ProfitOS.",
+  "license": "MIT",
+  "type": "module",
+  "private": true
+}
