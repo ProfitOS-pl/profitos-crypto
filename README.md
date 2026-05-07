@@ -1,18 +1,18 @@
 # profitos-crypto
 
-[![CI](https://github.com/wojciechskarbek-pixel/profitos-crypto/actions/workflows/ci.yml/badge.svg)](https://github.com/wojciechskarbek-pixel/profitos-crypto/actions/workflows/ci.yml)
+[![CI](https://github.com/ProfitOS-pl/profitos-crypto/actions/workflows/ci.yml/badge.svg)](https://github.com/ProfitOS-pl/profitos-crypto/actions/workflows/ci.yml)
 
-Minimal, auditable client-side encryption module for ProfitOS.
+Minimal, auditable client-side encryption module for ProfitOS.pl.
 
-Minimalny, audytowalny moduł szyfrowania po stronie klienta dla ProfitOS.
+Minimalny, audytowalny moduł szyfrowania po stronie klienta dla ProfitOS.pl.
 
 ## 1. What this is
 
-`profitos-crypto` exposes a small TypeScript API for deriving an AES-256-GCM key with Argon2id and encrypting/decrypting cost values in the browser. It is intentionally separate from the ProfitOS application and contains no SKU-specific AAD builders, verifier helpers, financial calculations, or application defaults.
+`profitos-crypto` exposes a small TypeScript API for deriving an AES-256-GCM key with Argon2id and encrypting/decrypting cost values in the browser. It is intentionally separate from the ProfitOS.pl application and contains no SKU-specific AAD builders, verifier helpers, financial calculations, or application defaults.
 
 ## Installation
 
-Download `profitos-crypto.iife.js` from the official GitHub Release for the version you intend to deploy. Verify its SHA-256 against the `.sha256` asset from that same release before loading it in ProfitOS.
+Download `profitos-crypto.iife.js` from the official GitHub Release for the version you intend to deploy. Verify its SHA-256 against the `.sha256` asset from that same release before loading it in ProfitOS.pl.
 
 ## 2. What it protects
 
@@ -100,7 +100,7 @@ Canonical JSON uses this exact key order and no whitespace:
 npm run test:vectors:regen
 ```
 
-The vector set includes 1 byte, 10 byte, 100 byte, and 1 KiB plaintexts; three Argon2 parameter sets; ProfitOS default KDF parameters; special-character AAD; and Polish-character AAD. Empty plaintext is intentionally rejected with `EMPTY_PLAINTEXT`.
+The vector set includes 1 byte, 10 byte, 100 byte, and 1 KiB plaintexts; three Argon2 parameter sets; ProfitOS.pl default KDF parameters; special-character AAD; and Polish-character AAD. Empty plaintext is intentionally rejected with `EMPTY_PLAINTEXT`.
 
 ## 8. Reproducing the build
 
@@ -140,8 +140,8 @@ Open `dist/decrypt.html` directly from disk. Paste an envelope JSON, enter the f
 
 ## 11. License
 
-MIT. Copyright Rise sp. z o.o.
+MIT. Copyright ProfitOS.pl.
 
 ## 12. Security disclosure
 
-Please report security issues privately to `security@rise.co.pl`.
+Please report security issues privately to `security@profitos.pl`.
