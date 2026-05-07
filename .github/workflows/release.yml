@@ -21,7 +21,7 @@ jobs:
       - name: Verify bundle clean
         run: bash build/check-bundle.sh
       - name: Generate build attestation
-        uses: actions/attest-build-provenance@v1
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/profitos-crypto.iife.js
