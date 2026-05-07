@@ -56,7 +56,7 @@ jobs:
           fi
           echo "OK: deterministic build, SHA-256 = $H1"
           echo "BUNDLE_SHA256=$H1" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: profitos-crypto-bundle
           path: out1/
