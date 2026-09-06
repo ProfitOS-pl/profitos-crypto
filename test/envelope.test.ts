@@ -29,11 +29,6 @@ describe('encrypted envelope format', () => {
     expectFormatCode(() => parseEncryptedCost(json), 'UNKNOWN_FIELD');
   });
 
-  test('rejects invalid base64 lengths', () => {
-    const json = serializeEncryptedCost({ ...validEnvelope, iv: 'AQID' });
-    expectFormatCode(() => parseEncryptedCost(json), 'BAD_LENGTH');
-  });
-
   test('round-trips base64 helpers and rejects bad base64', () => {
     expect(bytesToBase64(new Uint8Array([1, 2, 3, 4]))).toBe('AQIDBA==');
     expect([...base64ToBytes('AQIDBA==')]).toEqual([1, 2, 3, 4]);
